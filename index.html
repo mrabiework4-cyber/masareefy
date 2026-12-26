@@ -60,7 +60,7 @@ function refresh(){if(document.activeElement?.matches('#view input,#view select'
 let subs=[];
 const screen=h=>{$('view').innerHTML='<div class="card">'+h+'</div>'};
 function load(){auth.onAuthStateChanged(u=>{subs.forEach(x=>x());subs=[];ready=false;cache={};S={cats:[],exp:[],inc:{},sav:[],goal:0,inst:[]};
- if(!u)return screen(btn(L('الدخول بحساب جوجل','Sign in with Google'),'in','','p w100'));
+ if(!u)return screen(`<div class="row">${inp('em',L('الإيميل','Email'),'email','','autocomplete="username"')}${inp('pw',L('كلمة السر','Password'),'password','','autocomplete="current-password"')}</div>`+btn(L('دخول','Sign in'),'in','','p w100'));
  screen(L('جارٍ التحميل…','Loading…'));const seen=new Set();db=fs;
  subs=COLS.map(col=>fs.collection('homes/main/'+col).onSnapshot({includeMetadataChanges:true},snap=>{if(!ready&&snap.metadata.fromCache&&navigator.onLine)return;take(col,snap.docs);seen.add(col);
   if(ready){if(snap.docChanges().length)refresh();return}if(seen.size==COLS.length){ready=true;render()}},()=>{ready=false;screen(L('تعذر فتح البيانات بالحساب ','No access for ')+esc(u.email)+'<br>'+btn(L('تسجيل خروج','Sign out'),'out'))}))})}
@@ -115,7 +115,7 @@ function render(){document.documentElement.dir=ar?'rtl':'ltr';document.documentE
 function give(name,data){const u=URL.createObjectURL(data),x=document.createElement('a');x.href=u;x.download=name;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 const need=()=>toast(L('أكمل البيانات المطلوبة','Fill the required fields'));
 async function act(a,id){const e=S.exp.find(x=>x.id==id);
- if(a=='in')return auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>toast(L('تعذر الدخول: ','Sign-in failed: ')+x.code));
+ if(a=='in')return auth.signInWithEmailAndPassword(V('em'),$('pw').value).catch(()=>toast(L('الإيميل أو كلمة السر غير صحيحة','Wrong email or password')));
  if(a=='out')return auth.signOut();
  if(a=='sc'){$('cn').value=id;return $('cb').focus()}
  if(a=='open'){sec=id;edit=null;render();return scrollTo(0,0)}
